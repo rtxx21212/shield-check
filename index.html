@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHEILD CHECK — FiveM Scanner</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+:root{
+    --orange:#ff6a00;
+    --orange2:#ff8a2a;
+    --bg:#050505;
+    --panel:#0d0d0f;
+    --line:#25252a;
+    --muted:#85858d;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Inter,Arial,sans-serif;
+    background:var(--bg);
+    color:#fff;
+    min-height:100vh;
+    overflow-x:hidden;
+    cursor:none;
+}
+
+/* =========================
+   MOUSE GLOW
+========================= */
+
+.mouse-glow{
+    position:fixed;
+    width:350px;
+    height:350px;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:1;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(
+        circle,
+        rgba(255,106,0,.12) 0%,
+        rgba(255,106,0,.05) 25%,
+        transparent 70%
+    );
+    filter:blur(10px);
+}
+
+/* =========================
+   CURSOR TRAIL
+========================= */
+
+.cursor-dot{
+    position:fixed;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#ff6a00;
+    box-shadow:
+        0 0 8px #ff6a00,
+        0 0 20px #ff6a00;
+    pointer-events:none;
+    z-index:99999;
+    transform:translate(-50%,-50%);
+}
+
+.trail{
+    position:fixed;
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:#ff6a00;
+    pointer-events:none;
+    z-index:99998;
+    box-shadow:0 0 12px #ff6a00;
+    animation:trailFade .6s linear forwards;
+}
+
+@keyframes trailFade{
+    0%{
+        opacity:.9;
+        transform:scale(1);
+    }
+    100%{
+        opacity:0;
+        transform:scale(0);
+    }
+}
+
+/* =========================
+   BACKGROUND
+========================= */
+
+body:before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(
+            circle at 55% 35%,
+            #ff6a001c,
+            transparent 38%
+        ),
+        linear-gradient(
+            90deg,
+            transparent 49.9%,
+            #ff6a0007 50%,
+            transparent 50.1%
+        );
+    pointer-events:none;
+    z-index:0;
+}
+
+body:after{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+        linear-gradient(#ffffff03 1px,transparent 1px),
+        linear-gradient(90deg,#ffffff03 1px,transparent 1px);
+    background-size:50px 50px;
+    mask-image:linear-gradient(to bottom,black,transparent 80%);
+    pointer-events:none;
+    z-index:0;
+}
+
+/* PARTICLES */
+
+.particles{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:0;
+}
+
+.particle{
+    position:absolute;
+    width:3px;
+    height:3px;
+    border-radius:50%;
+    background:#ff6a00;
+    box-shadow:0 0 10px #ff6a00;
+    opacity:.35;
+    animation:particleFloat linear infinite;
+}
+
+@keyframes particleFloat{
+    from{
+        transform:translateY(110vh);
+    }
+    to{
+        transform:translateY(-20vh);
+    }
+}
+
+button{
+    font:inherit;
+    cursor:none;
+}
+
+.hidden{
+    display:none!important;
+}
+
+/* =========================
+   LOGIN
+========================= */
+
+#login{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+    position:relative;
+    z-index:2;
+}
+
+.login-card{
+    width:min(570px,94vw);
+    padding:52px;
+    border:1px solid #3a1825;
+    border-radius:25px;
+    background:#0b0b0cf2;
+    box-shadow:
+        0 25px 100px #000,
+        0 0 80px #ff6a0008;
+    backdrop-filter:blur(15px);
+    transition:
+        transform .15s ease,
+        border-color .3s ease,
+        box-shadow .3s ease;
+}
+
+.login-card:hover{
+    border-color:#ff6a0066;
+    box-shadow:
+        0 25px 100px #000,
+        0 0 80px #ff6a0015;
+}
+
+.logo{
+    font-weight:1000;
+    letter-spacing:3px;
+    font-size:23px;
+}
+
+.logo span{
+    color:var(--orange);
+    text-shadow:0 0 18px #ff6a0077;
+}
+
+.eyebrow{
+    color:var(--orange);
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:4px;
+    margin:25px 0 13px;
+}
+
+.login-card h1{
+    font-size:55px;
+    line-height:.98;
+    margin-bottom:18px;
+}
+
+.login-card h1 span{
+    color:var(--orange);
+    text-shadow:0 0 30px #ff6a0035;
+}
+
+p{
+    color:#92929a;
+    line-height:1.7;
+    font-size:14px;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.btn{
+    border:0;
+    border-radius:999px;
+    padding:15px 25px;
+    font-weight:900;
+    position:relative;
+    overflow:hidden;
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        background .25s ease;
+}
+
+.btn:before,
+.buy:before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-120%;
+    width:80%;
+    height:100%;
+    background:linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.25),
+        transparent
+    );
+    transform:skewX(-20deg);
+    transition:left .5s ease;
+}
+
+.btn:hover:before,
+.buy:hover:before{
+    left:140%;
+}
+
+.primary{
+    background:var(--orange);
+    color:#fff;
+    box-shadow:
+        0 0 28px #ff6a004a,
+        0 0 60px #ff6a0015;
+}
+
+.primary:hover{
+    background:var(--orange2);
+    transform:translateY(-3px) scale(1.02);
+    box-shadow:
+        0 0 20px #ff6a00,
+        0 0 55px #ff6a0077,
+        0 10px 30px #000;
+}
+
+.full{
+    width:100%;
+    margin-top:25px;
+}
+
+.demo{
+    margin-top:10px;
+    width:100%;
+    background:#151518;
+    color:#aaa;
+    border:1px solid #303038;
+}
+
+.demo:hover{
+    color:#fff;
+    border-color:#ff6a0066;
+    box-shadow:0 0 25px #ff6a0018;
+    transform:translateY(-2px);
+}
+
+/* =========================
+   APP
+========================= */
+
+#app{
+    min-height:100vh;
+    position:relative;
+    z-index:2;
+}
+
+nav{
+    height:82px;
+    border-bottom:1px solid #202025;
+    background:#070708e8;
+    backdrop-filter:blur(15px);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 5vw;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.navlinks{
+    display:flex;
+    gap:28px;
+    color:#777;
+    font-size:13px;
+    font-weight:700;
+}
+
+.navlinks span{
+    transition:.25s ease;
+}
+
+.navlinks span:hover{
+    color:#fff;
+    text-shadow:0 0 12px #ff6a00;
+}
+
+.navlinks b{
+    color:#fff;
+}
+
+.user{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.avatar{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(
+        135deg,
+        #ff6a00,
+        #6e092d
+    );
+    font-weight:900;
+    border:1px solid #ff6a0066;
+    box-shadow:0 0 20px #ff6a0025;
+}
+
+.user small{
+    display:block;
+    color:var(--orange);
+    font-size:9px;
+    margin-top:2px;
+}
+
+.logout{
+    background:none;
+    border:1px solid #333;
+    color:#aaa;
+    border-radius:8px;
+    padding:8px 11px;
+    transition:.25s ease;
+}
+
+.logout:hover{
+    color:#fff;
+    border-color:#ff6a00;
+    box-shadow:0 0 18px #ff6a0030;
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero{
+    width:min(1200px,90vw);
+    margin:65px auto 0;
+    min-height:570px;
+    display:grid;
+    grid-template-columns:1.05fr .95fr;
+    align-items:center;
+    gap:30px;
+}
+
+.hero h2{
+    font-size:68px;
+    line-height:.98;
+    max-width:700px;
+}
+
+.hero h2 span{
+    color:var(--orange);
+    text-shadow:0 0 35px #ff6a002b;
+}
+
+.hero p{
+    max-width:620px;
+    margin:25px 0;
+}
+
+.actions{
+    display:flex;
+    gap:12px;
+}
+
+.outline{
+    background:transparent;
+    border:1px solid #8b4016;
+    color:#ddd;
+}
+
+.outline:hover{
+    border-color:#ff6a00;
+    color:#fff;
+    box-shadow:
+        0 0 20px #ff6a0030,
+        inset 0 0 20px #ff6a0008;
+    transform:translateY(-2px);
+}
+
+.stats{
+    display:flex;
+    gap:35px;
+    margin-top:35px;
+}
+
+.stats strong{
+    display:block;
+    color:var(--orange);
+    font-size:20px;
+    text-shadow:0 0 15px #ff6a0055;
+}
+
+.stats small{
+    color:#777;
+}
+
+/* =========================
+   SCANNER VISUAL
+========================= */
+
+.visual{
+    height:400px;
+    position:relative;
+    display:grid;
+    place-items:center;
+    perspective:900px;
+}
+
+.scanner-wrap{
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .15s ease-out;
+}
+
+.scanner{
+    width:230px;
+    height:230px;
+    border-radius:50%;
+    border:1px solid #ff6a005c;
+    box-shadow:
+        0 0 60px #ff6a002b,
+        inset 0 0 40px #ff6a001b;
+    display:grid;
+    place-items:center;
+    background:
+        radial-gradient(
+            circle,
+            #ff6a0010,
+            #0b0b0e 65%
+        );
+    position:relative;
+    overflow:hidden;
+}
+
+/* scanner rotating rings */
+
+.scanner:before,
+.scanner:after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    border:1px solid #ff6a0028;
+}
+
+.scanner:before{
+    width:175px;
+    height:175px;
+    animation:spin 7s linear infinite;
+}
+
+.scanner:after{
+    width:270px;
+    height:270px;
+    border-style:dashed;
+    animation:spinReverse 12s linear infinite;
+}
+
+@keyframes spin{
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+@keyframes spinReverse{
+    to{
+        transform:rotate(-360deg);
+    }
+}
+
+.scan-line{
+    position:absolute;
+    width:50%;
+    height:2px;
+    background:linear-gradient(
+        90deg,
+        transparent,
+        #ff6a00
+    );
+    top:50%;
+    left:50%;
+    transform-origin:left center;
+    animation:scan 3s linear infinite;
+    box-shadow:0 0 15px #ff6a00;
+}
+
+@keyframes scan{
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+.scanicon{
+    font-size:70px;
+    color:var(--orange);
+    filter:
+        drop-shadow(0 0 18px #ff6a00)
+        drop-shadow(0 0 40px #ff6a0066);
+    z-index:2;
+}
+
+/* =========================
+   FLOATING CARDS
+========================= */
+
+.float{
+    position:absolute;
+    background:#0e0e11dd;
+    border:1px solid #4a2614;
+    border-radius:12px;
+    padding:14px 18px;
+    box-shadow:
+        0 10px 35px #000,
+        0 0 25px #ff6a0008;
+    backdrop-filter:blur(12px);
+    transition:
+        transform .15s ease-out,
+        border-color .3s ease,
+        box-shadow .3s ease;
+}
+
+.float:hover{
+    border-color:#ff6a0066;
+    box-shadow:
+        0 15px 40px #000,
+        0 0 30px #ff6a0020;
+}
+
+.float b{
+    color:var(--orange);
+    font-size:18px;
+    text-shadow:0 0 12px #ff6a00;
+}
+
+.f1{
+    top:55px;
+    right:20px;
+    animation:floatOne 4s ease-in-out infinite;
+}
+
+.f2{
+    bottom:65px;
+    left:15px;
+    animation:floatTwo 5s ease-in-out infinite;
+}
+
+@keyframes floatOne{
+    0%,100%{
+        transform:translateY(0);
+    }
+    50%{
+        transform:translateY(-10px);
+    }
+}
+
+@keyframes floatTwo{
+    0%,100%{
+        transform:translateY(0);
+    }
+    50%{
+        transform:translateY(8px);
+    }
+}
+
+.coverage{
+    text-align:center;
+    color:#555;
+    font-size:11px;
+    letter-spacing:3px;
+    padding:15px 0 50px;
+}
+
+/* =========================
+   PRICING
+========================= */
+
+#pricing{
+    padding:90px 0 110px;
+    background:
+        linear-gradient(
+            #050505,
+            #090508
+        );
+    position:relative;
+}
+
+.section{
+    width:min(1100px,90vw);
+    margin:auto;
+    text-align:center;
+}
+
+.section .eyebrow{
+    margin-top:0;
+}
+
+.section h2{
+    font-size:48px;
+    margin-bottom:12px;
+}
+
+.section h2 span{
+    color:var(--orange);
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-top:45px;
+    text-align:left;
+}
+
+.price-card{
+    position:relative;
+    background:#0d0d10;
+    border:1px solid #29292e;
+    border-radius:20px;
+    padding:30px;
+    min-height:355px;
+    transition:
+        transform .18s ease-out,
+        border-color .3s ease,
+        box-shadow .3s ease;
+    transform-style:preserve-3d;
+    overflow:hidden;
+}
+
+.price-card:after{
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    background:#ff6a0012;
+    filter:blur(60px);
+    top:-80px;
+    right:-80px;
+    opacity:0;
+    transition:.3s;
+    pointer-events:none;
+}
+
+.price-card:hover:after{
+    opacity:1;
+}
+
+.price-card:hover{
+    border-color:#ff6a0066;
+    box-shadow:
+        0 20px 50px #ff6a0012,
+        0 0 35px #ff6a0008;
+}
+
+.price-card.hot{
+    border-color:#ff6a00;
+    background:
+        linear-gradient(
+            160deg,
+            #170b10,
+            #0d0d10
+        );
+    box-shadow:
+        0 0 35px #ff6a0010;
+}
+
+.tag{
+    position:absolute;
+    right:20px;
+    top:20px;
+    background:var(--orange);
+    padding:6px 9px;
+    border-radius:999px;
+    font-size:9px;
+    font-weight:900;
+    box-shadow:0 0 15px #ff6a0055;
+}
+
+.price-card h3{
+    font-size:22px;
+}
+
+.price{
+    font-size:50px;
+    font-weight:1000;
+    margin:20px 0 5px;
+}
+
+.price small{
+    font-size:14px;
+    color:#777;
+    font-weight:500;
+}
+
+.slots{
+    color:var(--orange);
+    font-weight:900;
+    font-size:13px;
+    margin-bottom:20px;
+}
+
+.features{
+    list-style:none;
+    color:#aaa;
+    font-size:13px;
+    line-height:2.1;
+}
+
+.features li:before{
+    content:"✓";
+    color:var(--orange);
+    margin-right:9px;
+    font-weight:900;
+}
+
+.buy{
+    width:100%;
+    margin-top:20px;
+    padding:13px;
+    border-radius:9px;
+    border:1px solid #4b281a;
+    background:#171116;
+    color:#fff;
+    font-weight:900;
+    position:relative;
+    overflow:hidden;
+    transition:.25s ease;
+}
+
+.buy:hover{
+    border-color:#ff6a00;
+    box-shadow:
+        0 0 25px #ff6a0035,
+        0 8px 20px #000;
+    transform:translateY(-2px);
+}
+
+.hot .buy{
+    background:var(--orange);
+    border-color:var(--orange);
+    box-shadow:0 0 25px #ff6a0030;
+}
+
+.hot .buy:hover{
+    background:var(--orange2);
+    box-shadow:
+        0 0 30px #ff6a00,
+        0 10px 30px #000;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:850px){
+
+    body{
+        cursor:auto;
+    }
+
+    .cursor-dot,
+    .mouse-glow,
+    .trail{
+        display:none;
+    }
+
+    .hero{
+        grid-template-columns:1fr;
+    }
+
+    .visual{
+        display:none;
+    }
+
+    .hero h2{
+        font-size:50px;
+    }
+
+    .cards{
+        grid-template-columns:1fr;
+    }
+
+    .navlinks{
+        display:none;
+    }
+
+    .login-card{
+        padding:35px 25px;
+    }
+
+    .login-card h1{
+        font-size:42px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- MOUSE EFFECTS -->
+<div class="mouse-glow"></div>
+<div class="cursor-dot"></div>
+<div class="particles"></div>
+
+<!-- LOGIN -->
+<section id="login">
+
+    <div class="login-card tilt-card">
+
+        <div class="logo">
+            SHEILD <span>CHECK</span>
+        </div>
+
+        <div class="eyebrow">
+            FIVEM PC CHECK • FORENSIC ANTICHEAT
+        </div>
+
+        <h1>
+            Deep PC Check<br>
+            for <span>FiveM Staff</span>
+        </h1>
+
+        <p>
+            Login with Discord to access your private scanner dashboard,
+            create check sessions and manage your slots.
+        </p>
+
+        <button class="btn primary full" onclick="login()">
+            LOGIN WITH DISCORD
+        </button>
+
+        <button class="btn demo" onclick="login()">
+            DEMO LOGIN
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- APP -->
+<section id="app" class="hidden">
+
+<nav>
+
+    <div class="logo">
+        SHEILD <span>CHECK</span>
+    </div>
+
+    <div class="navlinks">
+        <b>Scanner</b>
+        <span>Detection</span>
+        <span>Pricing</span>
+        <span>Tools</span>
+        <span>FAQ</span>
+    </div>
+
+    <div class="user">
+
+        <div class="avatar">
+            TC
+        </div>
+
+        <div>
+            <b>TopCity Staff</b>
+            <small>STAFF</small>
+        </div>
+
+        <button class="logout" onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</nav>
+
+
+<section class="hero">
+
+    <div>
+
+        <div class="eyebrow">
+            FIVEM PC CHECK • FORENSIC ANTICHEAT
+        </div>
+
+        <h2>
+            Deep PC Check<br>
+            for <span>FiveM Server Staff</span>
+        </h2>
+
+        <p>
+            SHEILD CHECK is a private PC-check workflow for FiveM servers —
+            controlled check sessions, detection results and a staff dashboard.
+        </p>
+
+        <div class="actions">
+
+            <button
+                class="btn primary"
+                onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})"
+            >
+                GET STARTED
+            </button>
+
+            <button
+                class="btn outline"
+                onclick="alert('Scanner demo coming next.')"
+            >
+                WATCH SCANNER DEMO
+            </button>
+
+        </div>
+
+        <div class="stats">
+
+            <div>
+                <strong>12,400+</strong>
+                <small>Detection rules</small>
+            </div>
+
+            <div>
+                <strong>10K+</strong>
+                <small>Checks processed</small>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="visual">
+
+        <div class="scanner-wrap">
+
+            <div class="scanner">
+
+                <div class="scan-line"></div>
+
+                <div class="scanicon">
+                    ⌾
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="float f1">
+
+            <b>✓</b><br>
+
+            <small>
+                Enterprise-grade<br>
+                Evidence integrity
+            </small>
+
+        </div>
+
+
+        <div class="float f2">
+
+            <b>2–5m</b><br>
+
+            <small>
+                Avg review time
+            </small>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<div class="coverage">
+
+    COVERAGE ACROSS EVIDENCE LAYERS
+
+    <br><br>
+
+    BYOVD　 MEMORY ANALYSIS　 PREFETCH　 YARA　 DMA　
+    INJECTORS　 AMCACHE　 SHIMCACHE
+
+</div>
+
+
+<section id="pricing">
+
+    <div class="section">
+
+        <div class="eyebrow">
+            GET STARTED
+        </div>
+
+        <h2>
+            Choose your <span>check slots</span>
+        </h2>
+
+        <p>
+            Buy slots and use them for player checks from your staff dashboard.
+        </p>
+
+
+        <div class="cards">
+
+
+            <div class="price-card tilt-card">
+
+                <h3>Starter</h3>
+
+                <div class="price">
+                    $12 <small>/ pack</small>
+                </div>
+
+                <div class="slots">
+                    1 SLOT
+                </div>
+
+                <ul class="features">
+                    <li>1 PC check</li>
+                    <li>Private check link</li>
+                    <li>Basic results</li>
+                    <li>Staff dashboard</li>
+                </ul>
+
+                <button
+                    class="buy"
+                    onclick="buy('Starter — 1 Slot — $12')"
+                >
+                    BUY NOW
+                </button>
+
+            </div>
+
+
+            <div class="price-card hot tilt-card">
+
+                <div class="tag">
+                    POPULAR
+                </div>
+
+                <h3>Pro</h3>
+
+                <div class="price">
+                    $50 <small>/ pack</small>
+                </div>
+
+                <div class="slots">
+                    5 SLOTS
+                </div>
+
+                <ul class="features">
+                    <li>5 PC checks</li>
+                    <li>Private check links</li>
+                    <li>Detailed results</li>
+                    <li>Priority dashboard</li>
+                </ul>
+
+                <button
+                    class="buy"
+                    onclick="buy('Pro — 5 Slots — $50')"
+                >
+                    BUY NOW
+                </button>
+
+            </div>
+
+
+            <div class="price-card tilt-card">
+
+                <h3>Server</h3>
+
+                <div class="price">
+                    $90 <small>/ pack</small>
+                </div>
+
+                <div class="slots">
+                    10 SLOTS
+                </div>
+
+                <ul class="features">
+                    <li>10 PC checks</li>
+                    <li>Private check links</li>
+                    <li>Detailed results</li>
+                    <li>Server staff access</li>
+                </ul>
+
+                <button
+                    class="buy"
+                    onclick="buy('Server — 10 Slots — $90')"
+                >
+                    BUY NOW
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</section>
+
+
+<script>
+
+/* =========================
+   PARTICLES
+========================= */
+
+const particleContainer =
+    document.querySelector(".particles");
+
+for(let i = 0; i < 45; i++){
+
+    const p = document.createElement("div");
+
+    p.className = "particle";
+
+    p.style.left =
+        Math.random() * 100 + "%";
+
+    p.style.animationDuration =
+        (8 + Math.random() * 15) + "s";
+
+    p.style.animationDelay =
+        (-Math.random() * 15) + "s";
+
+    p.style.opacity =
+        (.15 + Math.random() * .45);
+
+    p.style.transform =
+        `scale(${.5 + Math.random()})`;
+
+    particleContainer.appendChild(p);
+}
+
+
+/* =========================
+   CURSOR
+========================= */
+
+const cursor =
+    document.querySelector(".cursor-dot");
+
+const mouseGlow =
+    document.querySelector(".mouse-glow");
+
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+
+let currentX = mouseX;
+let currentY = mouseY;
+
+document.addEventListener("mousemove", e => {
+
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+
+    cursor.style.left = mouseX + "px";
+    cursor.style.top = mouseY + "px";
+
+    mouseGlow.style.left = mouseX + "px";
+    mouseGlow.style.top = mouseY + "px";
+
+});
+
+
+/* =========================
+   CURSOR TRAIL
+========================= */
+
+let trailTimer = 0;
+
+document.addEventListener("mousemove", e => {
+
+    trailTimer++;
+
+    if(trailTimer % 2 !== 0) return;
+
+    const trail =
+        document.createElement("div");
+
+    trail.className = "trail";
+
+    trail.style.left =
+        e.clientX + "px";
+
+    trail.style.top =
+        e.clientY + "px";
+
+    document.body.appendChild(trail);
+
+    setTimeout(() => {
+        trail.remove();
+    }, 600);
+
+});
+
+
+/* =========================
+   CARD TILT
+========================= */
+
+const cards =
+    document.querySelectorAll(".tilt-card");
+
+cards.forEach(card => {
+
+    card.addEventListener("mousemove", e => {
+
+        const rect =
+            card.getBoundingClientRect();
+
+        const x =
+            e.clientX - rect.left;
+
+        const y =
+            e.clientY - rect.top;
+
+        const centerX =
+            rect.width / 2;
+
+        const centerY =
+            rect.height / 2;
+
+        const rotateX =
+            ((y - centerY) / centerY) * -4;
+
+        const rotateY =
+            ((x - centerX) / centerX) * 4;
+
+        card.style.transform =
+            `perspective(900px)
+             rotateX(${rotateX}deg)
+             rotateY(${rotateY}deg)
+             translateY(-4px)`;
+
+    });
+
+
+    card.addEventListener("mouseleave", () => {
+
+        card.style.transform =
+            "perspective(900px) rotateX(0deg) rotateY(0deg)";
+
+    });
+
+});
+
+
+/* =========================
+   SCANNER PARALLAX
+========================= */
+
+const scannerWrap =
+    document.querySelector(".scanner-wrap");
+
+const floatOne =
+    document.querySelector(".f1");
+
+const floatTwo =
+    document.querySelector(".f2");
+
+document.addEventListener("mousemove", e => {
+
+    const x =
+        (e.clientX / window.innerWidth - .5);
+
+    const y =
+        (e.clientY / window.innerHeight - .5);
+
+
+    scannerWrap.style.transform =
+        `translate(${x * 25}px, ${y * 25}px)
+         rotateY(${x * 10}deg)
+         rotateX(${y * -10}deg)`;
+
+
+    floatOne.style.marginLeft =
+        `${x * 15}px`;
+
+    floatOne.style.marginTop =
+        `${y * 15}px`;
+
+
+    floatTwo.style.marginLeft =
+        `${x * -12}px`;
+
+    floatTwo.style.marginTop =
+        `${y * -12}px`;
+
+});
+
+
+/* =========================
+   LOGIN
+========================= */
+
+function login(){
+
+    const loginScreen =
+        document.getElementById("login");
+
+    const app =
+        document.getElementById("app");
+
+    loginScreen.classList.add("hidden");
+
+    app.classList.remove("hidden");
+
+    window.scrollTo(0,0);
+
+}
+
+
+/* =========================
+   LOGOUT
+========================= */
+
+function logout(){
+
+    const loginScreen =
+        document.getElementById("login");
+
+    const app =
+        document.getElementById("app");
+
+    app.classList.add("hidden");
+
+    loginScreen.classList.remove("hidden");
+
+    window.scrollTo(0,0);
+
+}
+
+
+/* =========================
+   BUY
+========================= */
+
+function buy(name){
+
+    alert(
+        "Selected: " +
+        name +
+        "\n\nPayment system can be connected here."
+    );
+
+}
+
+</script>
+
+</body>
+</html>
